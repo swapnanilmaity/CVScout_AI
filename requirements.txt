@@ -1,0 +1,7 @@
+flask
+google-genai
+pydantic
+pypdf
+python-docx
+werkzeug
+python-dotenv

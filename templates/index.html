@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CVScout (AI) — Login, CV Assessment &amp; Interview Studio</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <!-- =========================================================
+       SCREEN 1: DEDICATED LOGIN / SIGNUP PAGE
+       ========================================================= -->
+  <section id="login-screen" class="auth-page">
+    <div class="auth-shell">
+      <div class="auth-brand-panel">
+        <div class="brand-row">
+          <div class="brand-logo">CV</div>
+          <div>
+            <span class="brand-title">CVScout <span class="badge-ai">AI</span></span>
+            <p class="brand-tagline">Career Intelligence for India</p>
+          </div>
+        </div>
+
+        <h1>Land your next role with data-backed CV audits and mock interviews.</h1>
+        <p class="auth-lead">
+          Upload your resume to get an instant ATS score, Indian CTC estimate (₹ LPA),
+          curated openings across top job boards, and role-calibrated interview practice.
+        </p>
+
+        <ul class="feature-checklist">
+          <li><strong>ATS &amp; Skill Audit:</strong> Instant scoring and actionable resume fixes</li>
+          <li><strong>Indian Job Matcher:</strong> Live search links across Naukri, LinkedIn, Instahyre &amp; Wellfound</li>
+          <li><strong>AI Interview Studio:</strong> 6 fresh SAQ, Python Coding &amp; MCQ challenges per run</li>
+        </ul>
+
+        <div class="api-badge-row">
+          <span id="login-health-pill" class="status-pill neutral hidden">Checking server...</span>
+        </div>
+      </div>
+
+      <div class="auth-form-panel">
+        <div class="auth-card">
+          <div class="auth-header">
+            <h2 id="auth-heading">Welcome back</h2>
+            <p id="auth-subtext" class="muted">Sign in to continue to your CVScout workspace</p>
+          </div>
+
+          <!-- Sign In / Create Account Switcher -->
+          <div class="segmented-control">
+            <button type="button" class="seg-btn active" data-auth-action="login">Sign In</button>
+            <button type="button" class="seg-btn" data-auth-action="register">Create Account</button>
+          </div>
+
+          <!-- Email / +91 Mobile Switcher -->
+          <div class="segmented-control mt-10">
+            <button type="button" class="seg-btn active" data-auth-mode="email">Email</button>
+            <button type="button" class="seg-btn" data-auth-mode="phone">Mobile Number (+91)</button>
+          </div>
+
+          <form id="auth-form" class="mt-14">
+            <div id="auth-name-wrap" class="field-group hidden">
+              <label for="auth-name">Full Name</label>
+              <input id="auth-name" type="text" placeholder="e.g., Aarav Verma" />
+            </div>
+
+            <div id="auth-email-wrap" class="field-group">
+              <label for="auth-email">Email Address</label>
+              <input id="auth-email" type="email" placeholder="you@example.com" />
+            </div>
+
+            <div id="auth-phone-wrap" class="field-group hidden">
+              <label for="auth-phone">Indian Mobile Number (+91)</label>
+              <div class="phone-row">
+                <span class="country-prefix">+91</span>
+                <input id="auth-phone" type="text" maxlength="10" placeholder="9876543210" />
+                <button type="button" id="send-otp-btn" class="btn btn-outline btn-sm hidden">Send OTP</button>
+              </div>
+              <div id="otp-input-wrap" class="mt-8 hidden">
+                <input id="auth-otp" type="text" maxlength="6" placeholder="Enter 6-digit SMS OTP" />
+                <small id="otp-demo-hint" class="otp-hint"></small>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="auth-password">Password</label>
+              <input id="auth-password" type="password" placeholder="Enter your password" />
+              <small id="pwd-rule-hint" class="muted small hidden">
+                Use 8+ chars with uppercase, lowercase, number &amp; special symbol (@$!%*?&amp;).
+              </small>
+            </div>
+
+            <div id="auth-confirm-wrap" class="field-group hidden">
+              <label for="auth-confirm">Confirm Password</label>
+              <input id="auth-confirm" type="password" placeholder="Re-enter your password" />
+            </div>
+
+            <div id="auth-error" class="alert-err hidden"></div>
+
+            <button type="submit" id="auth-submit-btn" class="btn btn-primary full-width mt-12">
+              Sign In
+            </button>
+          </form>
+
+          <div class="divider"><span>or continue with</span></div>
+
+          <button type="button" id="google-signin-btn" class="btn btn-google full-width">
+            <span class="google-g">G</span> Continue with Google
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 2: AUTHENTICATED APP SHELL (HOME HUB + WORKSPACES)
+       ========================================================= -->
+  <div id="app-screen" class="app-shell hidden">
+    <header class="topbar">
+      <div class="brand-row clickable" id="logo-home-btn" title="Go to Home">
+        <div class="brand-logo">CV</div>
+        <div>
+          <span class="brand-title">CVScout <span class="badge-ai">AI</span></span>
+          <p class="brand-sub">Career Intelligence &amp; Interview Studio</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Primary navigation">
+        <button type="button" class="nav-tab active" data-view="home">Home</button>
+        <button type="button" class="nav-tab" data-view="cv">Assess CV &amp; Jobs</button>
+        <button type="button" class="nav-tab" data-view="interview">Practice Interview</button>
+      </nav>
+
+      <div class="user-bar">
+        <span id="health-pill" class="status-pill neutral hidden">API Ready</span>
+        <span id="user-chip" class="user-chip">Candidate</span>
+        <button type="button" id="logout-btn" class="btn btn-outline btn-sm">Logout</button>
+      </div>
+    </header>
+
+    <div id="global-toast" class="toast hidden" role="status"></div>
+
+    <!-- HOME PAGE: CHOOSE WHAT YOU WANT TO DO -->
+    <main id="view-home" class="workspace">
+      <section class="welcome-banner">
+        <div>
+          <span class="eyebrow">Welcome back</span>
+          <h1 id="home-greeting">Hello, Candidate! What would you like to do today?</h1>
+          <p class="muted">Choose a workflow below to evaluate your resume for Indian tech roles or jump straight into a mock interview.</p>
+        </div>
+      </section>
+
+      <section class="choice-grid">
+        <article class="choice-card" id="choose-cv-card">
+          <div class="choice-icon blue">📄</div>
+          <div class="choice-body">
+            <span class="choice-tag">Resume &amp; Job Matching</span>
+            <h2>Assess CV &amp; Get Job Recommendations</h2>
+            <p class="muted">
+              Upload your .PDF, .DOCX, or .TXT resume (or load a sample CV) to get an ATS readiness score,
+              skill extraction, ₹ LPA salary benchmark, and direct job links across Naukri, LinkedIn India, Instahyre &amp; Wellfound.
+            </p>
+          </div>
+          <div class="choice-footer">
+            <button type="button" id="go-cv-btn" class="btn btn-primary full-width">
+              Assess My CV &amp; Find Jobs →
+            </button>
+          </div>
+        </article>
+
+        <article class="choice-card" id="choose-interview-card">
+          <div class="choice-icon emerald">🎯</div>
+          <div class="choice-body">
+            <span class="choice-tag">AI Mock Interview</span>
+            <h2>Practice Interview Questions</h2>
+            <p class="muted">
+              Pick any target role and skill stack to generate a fresh 6-question interview set
+              (3 Short Answer Questions, 2 Python Coding challenges with starter code, and 1 MCQ) with instant scoring.
+            </p>
+          </div>
+          <div class="choice-footer">
+            <button type="button" id="go-interview-btn" class="btn btn-secondary full-width">
+              Start Mock Interview →
+            </button>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- WORKSPACE 1: CV ASSESSMENT & INDIAN JOB MATCHER -->
+    <main id="view-cv" class="workspace hidden">
+      <section class="card">
+        <div class="section-head">
+          <div>
+            <h2>1. Assess CV &amp; Match Indian Jobs</h2>
+            <p class="muted">Upload your resume or paste its text below to analyze ATS readiness and matching openings.</p>
+          </div>
+          <div class="row-compact">
+            <button type="button" class="btn btn-ghost btn-sm" data-back-home>← Back to Home</button>
+            <button type="button" id="sample-aiml-btn" class="btn btn-outline btn-sm">Sample: AI/ML Fresher</button>
+            <button type="button" id="sample-sde-btn" class="btn btn-outline btn-sm">Sample: SDE (2.5 yrs)</button>
+          </div>
+        </div>
+
+        <label class="dropzone" for="cv-file-input" id="dropzone">
+          <input id="cv-file-input" type="file" accept=".pdf,.docx,.txt" class="sr-only" />
+          <div class="dropzone-icon">📎</div>
+          <div>
+            <strong>Click to upload a resume</strong> or drag &amp; drop here
+            <div class="muted small">Supports .PDF, .DOCX, and .TXT files</div>
+          </div>
+          <span id="uploaded-file-badge" class="pill hidden"></span>
+        </label>
+
+        <div class="field-group">
+          <label for="cv-text">Resume Content</label>
+          <textarea id="cv-text" rows="8" placeholder="Paste your resume text here, or load one of the sample CVs above..."></textarea>
+        </div>
+
+        <div class="grid-3">
+          <div class="field-group">
+            <label for="city-select">Preferred Location (India)</label>
+            <select id="city-select">
+              <option value="All India">All India</option>
+              <option value="Bengaluru">Bengaluru</option>
+              <option value="Delhi NCR">Delhi NCR</option>
+              <option value="Hyderabad">Hyderabad</option>
+              <option value="Mumbai">Mumbai</option>
+              <option value="Pune">Pune</option>
+              <option value="Chennai">Chennai</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="exp-select">Experience Tier</label>
+            <select id="exp-select">
+              <option value="auto">Auto-detect from CV</option>
+              <option value="Fresher (0-1 yrs)">Fresher (0-1 yrs)</option>
+              <option value="Mid-Level (2-5 yrs)">Mid-Level (2-5 yrs)</option>
+              <option value="Senior (5+ yrs)">Senior (5+ yrs)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="target-role">Target Role</label>
+            <input id="target-role" type="text" value="Software Development Engineer (SDE)" />
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button type="button" id="assess-btn" class="btn btn-primary">Assess CV &amp; Recommend Jobs</button>
+          <button type="button" id="quick-interview-btn" class="btn btn-outline">Practice Interview for This Role →</button>
+        </div>
+      </section>
+
+      <!-- ASSESSMENT RESULTS -->
+      <section id="assessment-results" class="hidden">
+        <div class="metrics-grid">
+          <div class="card metric-card">
+            <span class="metric-label">ATS Readiness Score</span>
+            <div class="metric-value-row">
+              <span id="res-score" class="metric-value">--</span>
+              <span class="metric-unit">/ 100</span>
+            </div>
+            <div class="progress-track"><div id="res-score-bar" class="progress-fill"></div></div>
+          </div>
+
+          <div class="card metric-card">
+            <span class="metric-label">Detected Track</span>
+            <div id="res-role" class="metric-title">--</div>
+            <span id="res-exp" class="pill">--</span>
+          </div>
+
+          <div class="card metric-card">
+            <span class="metric-label">Estimated Indian CTC</span>
+            <div id="res-ctc" class="metric-title accent-text">--</div>
+            <span class="muted small">Benchmark across Indian product &amp; IT firms</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Extracted Skills</h3>
+          <div id="res-skills" class="tag-cloud"></div>
+
+          <div class="grid-2 mt-16">
+            <div class="insight-box positive">
+              <h4>Strengths</h4>
+              <ul id="res-strengths"></ul>
+            </div>
+            <div class="insight-box improve">
+              <h4>Suggested Improvements</h4>
+              <ul id="res-improvements"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h3>Recommended Indian Job Openings</h3>
+              <p class="muted small">Matched to your detected skills and preferred city</p>
+            </div>
+            <button type="button" id="proceed-interview-btn" class="btn btn-primary">Practice Interview for Detected Role →</button>
+          </div>
+          <div id="jobs-grid" class="jobs-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- WORKSPACE 2: PRACTICE INTERVIEW QUESTIONS -->
+    <main id="view-interview" class="workspace hidden">
+      <section class="card">
+        <div class="section-head">
+          <div>
+            <h2>2. Practice Interview Questions</h2>
+            <p class="muted">Generate a fresh 6-question set (3 Short Answer, 2 Python Coding, 1 MCQ — 60 pts total).</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" data-back-home>← Back to Home</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="field-group">
+            <label for="interview-role">Target Job Role</label>
+            <input id="interview-role" type="text" value="Software Development Engineer (SDE)" />
+          </div>
+          <div class="field-group">
+            <label for="interview-skills">Skills to Test (comma-separated)</label>
+            <input id="interview-skills" type="text" value="Python, SQL, Data Structures" />
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button type="button" id="generate-questions-btn" class="btn btn-primary">Generate Interview Questions</button>
+        </div>
+      </section>
+
+      <section id="interview-stage" class="hidden">
+        <div class="card score-banner">
+          <div>
+            <h3 id="stage-title">Interview Set</h3>
+            <p class="muted small">Submit each answer below to get instant feedback and points.</p>
+          </div>
+          <div class="live-score-box">
+            <span class="small muted">Your Score</span>
+            <strong id="live-score-display">0 / 60 pts</strong>
+          </div>
+        </div>
+
+        <div id="interview-warning" class="alert-warn hidden"></div>
+        <div id="questions-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
