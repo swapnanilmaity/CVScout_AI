@@ -1,1 +1,1 @@
-# CareerPulse India Modular Python Backend Package
+# CVScout Modular Python Backend Package
