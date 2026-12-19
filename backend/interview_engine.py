@@ -17,8 +17,7 @@ from pydantic import BaseModel, Field
 
 UNIFORM_LEVEL = "Intermediate"
 UNIFORM_TIER = "Standard"
-DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-
+DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 class GeneratedQuestion(BaseModel):
     id: str = Field(description="Question ID like q1 through q6")
